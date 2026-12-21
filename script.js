@@ -46,6 +46,20 @@ async function unlock() {
   }
 }
 
+// Shrinks the picture before upload so saving stays quick.
+async function readImage(file) {
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#fff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+}
+
 function render() {
   const q = $("search").value.toLowerCase();
   const list = $("list");
@@ -76,6 +90,17 @@ function render() {
       add("span", item.url);
     }
     if (item.remarks) add("p", item.remarks);
+    const fileId = (item.image || "").match(/\/d\/([\w-]+)/);
+    if (fileId) {
+      const a = add("a", "");
+      a.href = item.image;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      const img = document.createElement("img");
+      img.src = "https://drive.google.com/thumbnail?id=" + fileId[1] + "&sz=w600";
+      img.alt = "Image for " + item.name;
+      a.appendChild(img);
+    }
     add("small", [item.category, item.date].filter(Boolean).join(" · "));
     add("br", "");
 
@@ -141,6 +166,8 @@ $("itemForm").onsubmit = async (e) => {
   $("saveBtn").disabled = true;
   setStatus("Saving...");
   try {
+    const file = $("image").files[0];
+    if (file) item.imageData = await readImage(file);
     items = (await api(editingId ? "update" : "add", { id: editingId, item })).items;
     resetForm();
     render();
