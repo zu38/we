@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Link Notebook</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>My Link Notebook</h1>
+
+    <section class="card" id="login">
+      <form id="loginForm">
+        <label for="passcode">Passcode</label>
+        <input type="password" id="passcode" required autocomplete="current-password">
+        <button type="submit">Unlock</button>
+      </form>
+    </section>
+
+    <div id="app" hidden>
+      <section class="card">
+        <h2 id="formTitle">Add new item</h2>
+        <form id="itemForm">
+          <label for="name">Name *</label>
+          <input id="name" required maxlength="200">
+
+          <label for="url">URL *</label>
+          <input id="url" type="url" required placeholder="https://" maxlength="2000">
+
+          <label for="category">Category</label>
+          <input id="category" list="categories" maxlength="100" placeholder="Video, Article, Tool...">
+          <datalist id="categories"></datalist>
+
+          <label for="remarks">Remarks</label>
+          <textarea id="remarks" rows="3" maxlength="5000"></textarea>
+
+          <div class="row">
+            <button type="submit" id="saveBtn">Save</button>
+            <button type="button" id="cancelBtn" class="secondary" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="row between">
+          <h2>Saved items</h2>
+          <button type="button" id="lockBtn" class="secondary">Lock</button>
+        </div>
+        <input type="search" id="search" placeholder="Search name, URL, category, remarks" aria-label="Search">
+        <ul id="list"></ul>
+      </section>
+    </div>
+
+    <p id="status" role="status"></p>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
