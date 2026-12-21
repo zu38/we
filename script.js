@@ -13,11 +13,22 @@ function setStatus(text) { $("status").textContent = text; }
 
 // Sent as plain text on purpose: Apps Script cannot answer CORS preflight requests.
 async function api(action, data = {}) {
-  const res = await fetch(API_URL, {
+  const url = String(API_URL).trim();
+  if (!url.startsWith("https://script.google.com/") || !url.endsWith("/exec")) {
+    throw new Error("config.js has the wrong URL. It currently says: " + url);
+  }
+  const res = await fetch(url, {
     method: "POST",
     body: JSON.stringify({ action, passcode, ...data }),
   });
-  const result = await res.json();
+  const text = await res.text();
+  let result;
+  try {
+    result = JSON.parse(text);
+  } catch (e) {
+    throw new Error("Google sent a web page instead of data (code " + res.status +
+      "). Check that the deployment access is set to Anyone.");
+  }
   if (!result.ok) throw new Error(result.error);
   return result;
 }
